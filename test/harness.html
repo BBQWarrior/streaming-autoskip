@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AutoSkip harness</title>
+</head>
+<body>
+  <!-- Fake Netflix player buttons -->
+  <button data-uia="player-skip-intro" data-id="netflix-intro">Skip Intro</button>
+  <button data-uia="player-skip-recap" data-id="netflix-recap-hidden" style="display:none">Skip Recap</button>
+  <button data-uia="next-episode-seamless-button-draining" data-id="netflix-next">Next Episode</button>
+  <button data-uia="interrupt-autoplay-continue" data-id="netflix-still-disabled">Continue Watching</button>
+
+  <!-- Fake Disney+ player: buttons nested in shadow roots, filled in below -->
+  <skip-overlay></skip-overlay>
+  <up-next-lite-v1></up-next-lite-v1>
+
+  <pre id="result">running…</pre>
+
+  <script>
+    // Stub of the chrome.* APIs the content script uses. "Still watching" is off,
+    // so its button must stay unclicked.
+    const store = { sync: { stillWatching: false }, local: {} };
+    const area = (name) => ({
+      get: (defaults) => Promise.resolve({ ...defaults, ...store[name] }),
+      set: (values) => (Object.assign(store[name], values), Promise.resolve()),
+    });
+    window.chrome = { storage: { sync: area('sync'), local: area('local'), onChanged: { addListener() {} } } };
+    window.AUTOSKIP_FORCE_SITES = ['netflix', 'disney'];
+
+    // Disney+: skip-overlay > #shadow > skip-button > #shadow > button
+    const skipButton = document.createElement('skip-button');
+    skipButton.attachShadow({ mode: 'open' }).innerHTML = '<button data-id="disney-intro">Skip Intro</button>';
+    document.querySelector('skip-overlay').attachShadow({ mode: 'open' }).append(skipButton);
+    // Disney+: up-next-lite-v1 > #shadow > button, with a countdown
+    document.querySelector('up-next-lite-v1').attachShadow({ mode: 'open' }).innerHTML =
+      '<button data-id="disney-next">Next Episode <span>5</span></button>';
+
+    const clicks = {};
+    const record = (event) => {
+      const id = event.composedPath()[0].closest('[data-id]')?.dataset.id;
+      if (id) clicks[id] = (clicks[id] ?? 0) + 1;
+    };
+    document.addEventListener('click', record, true);
+
+    const expected = {
+      'netflix-intro': 1,
+      'netflix-recap-hidden': 0,
+      'netflix-next': 1,
+      'netflix-still-disabled': 0,
+      'disney-intro': 1,
+      'disney-next': 1,
+    };
+    setTimeout(() => {
+      const rows = Object.entries(expected).map(([id, want]) => {
+        const got = clicks[id] ?? 0;
+        return `${got === want ? 'ok  ' : 'FAIL'} ${id}: clicked ${got}, expected ${want}`;
+      });
+      const pass = rows.every((r) => r.startsWith('ok'));
+      rows.push(`counter: ${store.local.skipped ?? 0} (expected 4)`);
+      rows.push(pass && store.local.skipped === 4 ? 'PASS' : 'FAILED');
+      document.getElementById('result').textContent = rows.join('\n');
+    }, 2000);
+  </script>
+  <script src="../settings.js"></script>
+  <script src="../content.js"></script>
+</body>
+</html>

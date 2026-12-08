@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AutoSkip</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>AutoSkip</h1>
+  <form id="settings">
+    <fieldset>
+      <legend>Sites</legend>
+      <label><input type="checkbox" name="netflix"> Netflix</label>
+      <label><input type="checkbox" name="disney"> Disney+</label>
+    </fieldset>
+    <fieldset>
+      <legend>Actions</legend>
+      <label><input type="checkbox" name="skipIntro"> Skip intro</label>
+      <label><input type="checkbox" name="skipRecap"> Skip recap</label>
+      <label><input type="checkbox" name="nextEpisode"> Skip credits &rarr; next episode</label>
+      <label><input type="checkbox" name="stillWatching"> Answer "Are you still watching?" <small>(Netflix)</small></label>
+    </fieldset>
+  </form>
+  <p class="count">Skipped so far: <span id="count">0</span></p>
+  <script src="settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

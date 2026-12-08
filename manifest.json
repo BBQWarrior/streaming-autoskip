@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "AutoSkip for Netflix & Disney+",
+  "version": "1.0.0",
+  "description": "Automatically clicks Skip Intro, Skip Recap and Next Episode on Netflix and Disney+.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://*.netflix.com/*", "https://*.disneyplus.com/*"],
+      "js": ["settings.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AutoSkip",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

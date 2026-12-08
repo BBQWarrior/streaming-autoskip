@@ -13,7 +13,7 @@
 
   <!-- Fake Disney+ player: buttons nested in shadow roots, filled in below -->
   <skip-overlay></skip-overlay>
-  <up-next-lite-v1></up-next-lite-v1>
+  <up-next-lite></up-next-lite>
 
   <pre id="result">running…</pre>
 
@@ -32,9 +32,9 @@
     const skipButton = document.createElement('skip-button');
     skipButton.attachShadow({ mode: 'open' }).innerHTML = '<button data-id="disney-intro">Skip Intro</button>';
     document.querySelector('skip-overlay').attachShadow({ mode: 'open' }).append(skipButton);
-    // Disney+: up-next-lite-v1 > #shadow > button, with a countdown
-    document.querySelector('up-next-lite-v1').attachShadow({ mode: 'open' }).innerHTML =
-      '<button data-id="disney-next">Next Episode <span>5</span></button>';
+    // Disney+: up-next-lite > #shadow > button (as seen live in December 2026)
+    document.querySelector('up-next-lite').attachShadow({ mode: 'open' }).innerHTML =
+      '<button data-id="disney-next"><span class="up-next-lite-overlay__button-label">Next Episode</span></button>';
 
     const clicks = {};
     const record = (event) => {
@@ -57,8 +57,9 @@
         return `${got === want ? 'ok  ' : 'FAIL'} ${id}: clicked ${got}, expected ${want}`;
       });
       const pass = rows.every((r) => r.startsWith('ok'));
-      rows.push(`counter: ${store.local.skipped ?? 0} (expected 4)`);
-      rows.push(pass && store.local.skipped === 4 ? 'PASS' : 'FAILED');
+      const marker = document.documentElement.dataset.autoskip;
+      rows.push(`counter: ${store.local.skipped ?? 0} (expected 4)`, `marker: ${marker} (expected dev)`);
+      rows.push(pass && store.local.skipped === 4 && marker === 'dev' ? 'PASS' : 'FAILED');
       document.getElementById('result').textContent = rows.join('\n');
     }, 2000);
   </script>

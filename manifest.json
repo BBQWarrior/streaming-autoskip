@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AutoSkip for Netflix & Disney+",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Automatically clicks Skip Intro, Skip Recap and Next Episode on Netflix and Disney+.",
   "permissions": ["storage"],
   "content_scripts": [

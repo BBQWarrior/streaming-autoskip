@@ -6,7 +6,7 @@ A small Chrome extension that clicks the player buttons for you:
 | --- | --- | --- |
 | Skip intro | ✓ | ✓ |
 | Skip recap | ✓ | ✓ |
-| Skip credits → next episode | ✓ | ✓ (only when Up Next counts down to the next episode, never a recommendation after a movie) |
+| Skip credits → next episode | ✓ | ✓ (the Up Next episode card only, never the recommendations after a movie) |
 | Answer "Are you still watching?" | ✓ | – |
 
 Each action and each site can be switched off in the toolbar popup, which also shows how many times it has skipped.
@@ -35,7 +35,9 @@ To update: pull or re-download, then press the reload icon on the extension's ca
 | Netflix | Next episode | `[data-uia="next-episode-seamless-button-draining"]`, `[data-uia="next-episode-seamless-button"]` |
 | Netflix | Still watching | `[data-uia="interrupt-autoplay-continue"]` |
 | Disney+ | Skip intro / recap | `skip-overlay` → shadow → `skip-button` → shadow → `button` (recap if its label says "recap") |
-| Disney+ | Next episode | `up-next-lite-v1` → shadow → `button`, only if its label contains a countdown number |
+| Disney+ | Next episode | `up-next-lite` (older players: `up-next-lite-v1`) → shadow → `button` |
+
+The Disney+ rows were checked against the live player in December 2026. Disney+ shows recommendations after a movie in a different element (`pivot-tray-overlay`), which the extension leaves alone.
 
 Disney+ intro and recap use the same button. It counts as a recap if its label says "Recap". In other UI languages every skip counts as an intro, so the **Skip intro** switch controls both.
 
@@ -43,9 +45,10 @@ Disney+ intro and recap use the same button. It counts as a recap if its label s
 
 Streaming sites change their player markup now and then. If a button stops being clicked:
 
-1. Wait for the button to show in the player, then right-click it and choose **Inspect**.
-2. Compare what you see with the table above, and update the matching `find` function in `content.js`.
-3. Run the test page (below), then reload the extension.
+1. Check that the extension runs on the page: in DevTools (F12) the `<html>` element should carry `data-autoskip="<version>"`. If it doesn't, the extension is off, not loaded in this Chrome profile, or its site access is limited (`chrome://extensions` → AutoSkip → Details → Site access).
+2. Wait for the button to show in the player, then right-click it and choose **Inspect**.
+3. Compare what you see with the table above, and update the matching `find` function in `content.js`.
+4. Run the test page (below), then reload the extension.
 
 ## Test
 

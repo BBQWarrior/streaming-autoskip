@@ -71,13 +71,11 @@
           },
         },
         {
-          // Only when the Up Next card counts down: that is the next episode of a series.
-          // Without a countdown it is a recommendation (e.g. after a movie): leave it alone.
+          // The Up Next card is the next episode of the series. Recommendations after a
+          // movie live in a different element (pivot-tray-overlay), which is left alone.
+          // up-next-lite-v1 is the older name, kept for players still on it.
           setting: 'nextEpisode',
-          find: () => {
-            const b = queryPath(['up-next-lite-v1', 'button']);
-            return b && /\d/.test(textOf(b)) ? b : null;
-          },
+          find: () => queryPath(['up-next-lite, up-next-lite-v1', 'button']),
         },
       ],
     },
@@ -88,6 +86,9 @@
   const forced = globalThis.AUTOSKIP_FORCE_SITES;
   const sites = SITES.filter((s) => s.host.test(location.hostname) || forced?.includes(s.key));
   if (!sites.length) return;
+
+  // Marker for troubleshooting: <html data-autoskip="1.0.1"> means the script runs on this page.
+  document.documentElement.dataset.autoskip = chrome.runtime?.getManifest?.().version ?? 'dev';
 
   let settings = { ...AUTOSKIP_DEFAULTS };
   const lastClick = new Map();

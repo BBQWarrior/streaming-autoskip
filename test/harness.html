@@ -13,7 +13,7 @@
 
   <!-- Fake Disney+ player: buttons nested in shadow roots, filled in below -->
   <skip-overlay></skip-overlay>
-  <up-next-lite></up-next-lite>
+  <end-card-overlay></end-card-overlay>
 
   <pre id="result">running…</pre>
 
@@ -32,9 +32,17 @@
     const skipButton = document.createElement('skip-button');
     skipButton.attachShadow({ mode: 'open' }).innerHTML = '<button data-id="disney-intro">Skip Intro</button>';
     document.querySelector('skip-overlay').attachShadow({ mode: 'open' }).append(skipButton);
-    // Disney+: up-next-lite > #shadow > button (as seen live in December 2026)
-    document.querySelector('up-next-lite').attachShadow({ mode: 'open' }).innerHTML =
-      '<button data-id="disney-next"><span class="up-next-lite-overlay__button-label">Next Episode</span></button>';
+    // Disney+ "UP NEXT IN n" card, as seen live in December 2026. Close comes first.
+    document.querySelector('end-card-overlay').attachShadow({ mode: 'open' }).innerHTML = `
+      <div class="end-card-overlay__container vod-episode">
+        <div class="end-card-overlay__header">
+          <span class="end-card-header__countdown-text">UP NEXT IN 27</span>
+          <button class="end-card-header__close-container" aria-label="Close" data-id="disney-close">Close</button>
+        </div>
+        <div class="end-card-overlay__body">
+          <button class="end-card-overlay__content-tile" data-id="disney-next"><div class="end-card-overlay__play-icon"></div></button>
+        </div>
+      </div>`;
 
     const clicks = {};
     const record = (event) => {
@@ -50,6 +58,7 @@
       'netflix-still-disabled': 0,
       'disney-intro': 1,
       'disney-next': 1,
+      'disney-close': 0,
     };
     setTimeout(() => {
       const rows = Object.entries(expected).map(([id, want]) => {

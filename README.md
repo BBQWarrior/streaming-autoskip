@@ -6,7 +6,7 @@ A small Chrome extension that clicks the player buttons for you:
 | --- | --- | --- |
 | Skip intro | ✓ | ✓ |
 | Skip recap | ✓ | ✓ |
-| Skip credits → next episode | ✓ | ✓ (the Up Next episode card only, never the recommendations after a movie) |
+| Skip credits → next episode | ✓ | ✓ (only the "Up next in …" card for the next episode, never recommendations after a movie) |
 | Answer "Are you still watching?" | ✓ | – |
 
 Each action and each site can be switched off in the toolbar popup, which also shows how many times it has skipped.
@@ -35,9 +35,9 @@ To update: pull or re-download, then press the reload icon on the extension's ca
 | Netflix | Next episode | `[data-uia="next-episode-seamless-button-draining"]`, `[data-uia="next-episode-seamless-button"]` |
 | Netflix | Still watching | `[data-uia="interrupt-autoplay-continue"]` |
 | Disney+ | Skip intro / recap | `skip-overlay` → shadow → `skip-button` → shadow → `button` (recap if its label says "recap") |
-| Disney+ | Next episode | `up-next-lite` (older players: `up-next-lite-v1`) → shadow → `button` |
+| Disney+ | Next episode | `end-card-overlay` → shadow → `.vod-episode button.end-card-overlay__content-tile` (older players: `up-next-lite`, `up-next-lite-v1`) |
 
-The Disney+ rows were checked against the live player in December 2026. Disney+ shows recommendations after a movie in a different element (`pivot-tray-overlay`), which the extension leaves alone.
+The Disney+ rows were checked against the live player in December 2026. The `.vod-episode` class marks the card as the next episode of a series. Recommendations after a movie don't carry it and are left alone.
 
 Disney+ intro and recap use the same button. It counts as a recap if its label says "Recap". In other UI languages every skip counts as an intro, so the **Skip intro** switch controls both.
 

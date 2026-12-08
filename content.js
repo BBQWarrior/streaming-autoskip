@@ -71,11 +71,16 @@
           },
         },
         {
-          // The Up Next card is the next episode of the series. Recommendations after a
-          // movie live in a different element (pivot-tray-overlay), which is left alone.
-          // up-next-lite-v1 is the older name, kept for players still on it.
+          // The "UP NEXT IN n" card at the credits is <end-card-overlay>; its container
+          // is marked .vod-episode when the next title is an episode of the series, so
+          // recommendations after a movie are left alone. The play tile is targeted by
+          // class because the card's Close button comes first.
+          // up-next-lite(-v1) are the cards of older Disney+ players.
           setting: 'nextEpisode',
-          find: () => queryPath(['up-next-lite, up-next-lite-v1', 'button']),
+          find: () =>
+            queryPath(['end-card-overlay', '.vod-episode button.end-card-overlay__content-tile']) ||
+            queryPath(['up-next-lite', 'button.up-next-lite-overlay__button']) ||
+            queryPath(['up-next-lite-v1', 'button']),
         },
       ],
     },
